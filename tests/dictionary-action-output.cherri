@@ -1,0 +1,19 @@
+/*
+Subscripting a dictionary that is the output of an action (e.g. getDictionary())
+must compile to a dictionary-value aggrandizement (Type: WFDictionaryValueVariableAggrandizement),
+the same as subscripting a literal dictionary — not a property aggrandizement,
+which resolves to nothing at runtime.
+*/
+
+#include 'actions/scripting'
+
+@response = "placeholder"
+const responseDict = getDictionary(@response)
+
+// bare subscript on an action-output dictionary
+@summary = responseDict['summary']
+
+// subscript inside string interpolation (was already correct)
+const inline = "{responseDict['summary']}"
+
+alert("bare: {summary} inline: {inline}", "Dictionary action output")
