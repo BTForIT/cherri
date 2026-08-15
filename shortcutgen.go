@@ -383,6 +383,16 @@ func variableValue(variable varValue) map[string]any {
 		if variable.valueType == Variable && variableReference.valueType != "" {
 			refValueType = variableReference.valueType
 		}
+		// A reference to an action's output has value type Action, not Dict, so
+		// resolve what the action actually returns. Without this a key access on
+		// a dictionary-returning action (e.g. getDictionary()) compiles to a
+		// property lookup, which Shortcuts resolves to an empty value at
+		// runtime. makeAggrandizement() already does this for inline references.
+		if refValueType == Action {
+			if variableAction, ok := variableReference.value.(action); ok && variableAction.def != nil {
+				refValueType = variableAction.def.outputType
+			}
+		}
 		if refValueType == Dict {
 			aggrandizements = append(aggrandizements, map[string]any{
 				"Type":          "WFDictionaryValueVariableAggrandizement",
